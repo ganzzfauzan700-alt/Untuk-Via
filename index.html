@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gmail Status Analyzer</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #0f172a;
+  color: white;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+}
+
+.card {
+  background: #1e293b;
+  padding: 22px;
+  border-radius: 18px;
+  border: 1px solid #334155;
+}
+
+h1 {
+  color: #60a5fa;
+}
+
+p, small {
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+label {
+  display: block;
+  margin: 14px 0 6px;
+}
+
+input, select, textarea, button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: white;
+}
+
+textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+button {
+  margin-top: 15px;
+  background: #2563eb;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #475569;
+}
+
+.result {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #020617;
+  line-height: 1.6;
+}
+
+.tag {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.info { background: #1d4ed8; }
+.warn { background: #92400e; }
+.danger { background: #991b1b; }
+.safe { background: #166534; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="card">
+
+<h1>📧 Gmail Status Analyzer</h1>
+
+<p>
+Analisis pesan login Gmail secara manual.
+Tidak melakukan login otomatis.
+</p>
+
+<label>Alamat Email</label>
+<input
+  id="email"
+  type="email"
+  placeholder="contoh@gmail.com"
+>
+
+<label>Pilih Status Login</label>
+
+<select id="status">
+  <option value="">-- Pilih Status --</option>
+  <option value="success">Berhasil Login</option>
+  <option value="captcha">CAPTCHA / Verifikasi</option>
+  <option value="disabled">Akun Disabled</option>
+  <option value="notfound">Akun Tidak Ditemukan</option>
+  <option value="wrong">Password Salah</option>
+  <option value="locked">Aktivitas Mencurigakan</option>
+  <option value="other">Pesan Lain</option>
+</select>
+
+<label>Pesan Error Google</label>
+
+<textarea
+  id="message"
+  placeholder="Tempel pesan error Google di sini..."
+></textarea>
+
+<button onclick="analyze()">
+🔍 Analisis Status
+</button>
+
+<button class="secondary" onclick="clearForm()">
+Clear
+</button>
+
+<div id="result" class="result">
+Hasil analisis akan tampil di sini.
+</div>
+
+<small>
+Alat ini hanya menganalisis informasi yang dimasukkan
+secara manual. Tidak melakukan percobaan login,
+melewati CAPTCHA, atau memeriksa status server Google
+secara langsung.
+</small>
+
+</div>
+</div>
+
+<script>
+
+const descriptions = {
+
+success: [
+"safe",
+"Login Berhasil",
+"Akun berhasil masuk pada sesi tersebut."
+],
+
+captcha: [
+"warn",
+"Memerlukan CAPTCHA / Verifikasi",
+"Google meminta pemeriksaan tambahan. Ikuti verifikasi resmi Google."
+],
+
+disabled: [
+"danger",
+"Indikasi Akun Dinonaktifkan",
+"Pesan ini mungkin menunjukkan pembatasan atau penonaktifan akun. Periksa pemulihan akun Google."
+],
+
+notfound: [
+"info",
+"Akun Tidak Ditemukan",
+"Alamat mungkin salah atau akun tidak tersedia. Periksa melalui halaman resmi Google."
+],
+
+wrong: [
+"warn",
+"Login Gagal",
+"Password atau faktor autentikasi tidak cocok."
+],
+
+locked: [
+"danger",
+"Pembatasan Keamanan",
+"Google mendeteksi aktivitas yang memerlukan pemeriksaan tambahan."
+],
+
+other: [
+"info",
+"Perlu Pemeriksaan Manual",
+"Periksa pesan lengkap dan bantuan resmi Google."
+]
+
+};
+
+function analyze() {
+
+  const email =
+    document.getElementById("email").value.trim();
+
+  const status =
+    document.getElementById("status").value;
+
+  const message =
+    document.getElementById("message").value.trim();
+
+  const result =
+    document.getElementById("result");
+
+  if (!status) {
+
+    result.innerHTML =
+      '<span class="tag warn">Belum Dipilih</span><br>' +
+      'Pilih status login terlebih dahulu.';
+
+    return;
+
+  }
+
+  const item = descriptions[status];
+
+  const validEmail =
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  let extra = "";
+
+  if (email) {
+
+    extra = validEmail
+      ? "<br>Format email: Valid"
+      : "<br>Format email: Tidak Valid";
+
+  }
+
+  result.innerHTML =
+    '<span class="tag ' + item[0] + '">' +
+    item[1] +
+    '</span><br>' +
+    item[2] +
+    extra +
+    (message
+      ? '<br><br><b>Pesan:</b><br>' +
+        escapeHTML(message)
+      : "") +
+    '<br><br><small>' +
+    'Hasil bersifat indikatif, bukan pemeriksaan ' +
+    'server Google secara langsung.' +
+    '</small>';
+
+}
+
+function escapeHTML(text) {
+
+  return text.replace(/[&<>"']/g, function(c) {
+
+    return {
+
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+
+    }[c];
+
+  });
+
+}
+
+function clearForm() {
+
+  document.getElementById("email").value = "";
+
+  document.getElementById("status").value = "";
+
+  document.getElementById("message").value = "";
+
+  document.getElementById("result").textContent =
+    "Hasil analisis akan tampil di sini.";
+
+}
+
+</script>
+
+</body>
+</html>
